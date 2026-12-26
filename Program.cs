@@ -84,14 +84,23 @@ public sealed class MainForm : Form
         AddSwitch(settings, "Видеокарта", 22, 98, "gpu");
         AddSwitch(settings, "Точка восстановления", 22, 140, "restore");
         AddSwitch(settings, "Приватность", 22, 182, "privacy");
-        AddSwitch(settings, "Игры", 330, 56, "games");
-        AddSwitch(settings, "Диски", 330, 98, "disks");
+        AddSwitch(settings, "Игры / питание", 330, 56, "games");
+        AddSwitch(settings, "Диски / временные файлы", 330, 98, "disks");
         AddSwitch(settings, "Бэкап", 330, 140, "backup");
+        AddSwitch(settings, "Игровая запись (настройки)", 330, 182, "dvr");
+        AddSwitch(settings, "DNS-кэш", 22, 224, "dns");
+        AddSwitch(settings, "Автозагрузка", 330, 224, "startup");
+        AddSwitch(settings, "Очистка диска", 22, 266, "diskcleanup");
+        AddSwitch(settings, "Диспетчер задач", 330, 266, "taskmanager");
+        AddSwitch(settings, "Контроль хранилища", 22, 308, "storage");
+        AddSwitch(settings, "Сеть Windows", 330, 308, "network");
+        AddSwitch(settings, "Монитор ресурсов", 22, 350, "monitor");
+        AddSwitch(settings, "Сведения о системе", 330, 350, "sysinfo");
 
         settings.Controls.Add(new Label {
-            Text = "UAC, Защитник Windows и обновления не отключаются.",
-            ForeColor = muted, Font = new Font("Segoe UI", 10, FontStyle.Italic),
-            AutoSize = true, Location = new Point(22, 245)
+            Text = "Безопасный режим: UAC, Защитник Windows и обновления не отключаются.",
+            ForeColor = muted, Font = new Font("Segoe UI", 9, FontStyle.Italic),
+            AutoSize = true, Location = new Point(22, 405)
         });
         settings.Resize += (_, _) =>
         {
@@ -124,6 +133,10 @@ public sealed class MainForm : Form
         var check = MakeButton("ПРОВЕРИТЬ СОСТОЯНИЕ", panel, Color.White, 12);
         check.Width = 330; check.Click += (_, _) => CheckState();
         actions.Controls.Add(rollback); actions.Controls.Add(check);
+        var processManager = MakeButton("ИГРОВЫЕ ПРОЦЕССЫ", panel, Color.White, 11);
+        processManager.Width = 230;
+        processManager.Click += (_, _) => new ProcessManagerForm().ShowDialog(this);
+        actions.Controls.Add(processManager);
         root.Controls.Add(actions, 0, 2);
 
         var footer = new Panel { Dock = DockStyle.Fill, BackColor = bg };
