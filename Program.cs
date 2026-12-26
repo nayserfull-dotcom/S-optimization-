@@ -98,15 +98,15 @@ public sealed class MainForm : Form
         AddSwitch(settings, "Игры / питание", 330, 56, "games");
         AddSwitch(settings, "Диски / временные файлы", 330, 98, "disks");
         AddSwitch(settings, "Бэкап", 330, 140, "backup");
-        AddSwitch(settings, "Игровая запись (настройки)", 330, 182, "dvr");
-        AddSwitch(settings, "DNS-кэш", 22, 224, "dns");
-        AddSwitch(settings, "Автозагрузка", 330, 224, "startup");
-        AddSwitch(settings, "Очистка диска", 22, 266, "diskcleanup");
-        AddSwitch(settings, "Диспетчер задач", 330, 266, "taskmanager");
-        AddSwitch(settings, "Контроль хранилища", 22, 308, "storage");
-        AddSwitch(settings, "Сеть Windows", 330, 308, "network");
-        AddSwitch(settings, "Монитор ресурсов", 22, 350, "monitor");
-        AddSwitch(settings, "Сведения о системе", 330, 350, "sysinfo");
+        AddSwitch(settings, "Игровая запись (настройки)", 330, 182, "dvr", false);
+        AddSwitch(settings, "DNS-кэш", 22, 224, "dns", false);
+        AddSwitch(settings, "Автозагрузка", 330, 224, "startup", false);
+        AddSwitch(settings, "Очистка диска", 22, 266, "diskcleanup", false);
+        AddSwitch(settings, "Диспетчер задач", 330, 266, "taskmanager", false);
+        AddSwitch(settings, "Контроль хранилища", 22, 308, "storage", false);
+        AddSwitch(settings, "Сеть Windows", 330, 308, "network", false);
+        AddSwitch(settings, "Монитор ресурсов", 22, 350, "monitor", false);
+        AddSwitch(settings, "Сведения о системе", 330, 350, "sysinfo", false);
 
         settings.Controls.Add(new Label {
             Text = "Безопасный режим: UAC, Защитник Windows и обновления не отключаются.",
@@ -162,9 +162,9 @@ public sealed class MainForm : Form
 
     private static float thirtyValue() => 34f;
 
-    private void AddSwitch(Panel host, string label, int x, int y, string key)
+    private void AddSwitch(Panel host, string label, int x, int y, string key, bool isChecked = true)
     {
-        var cb = new CheckBox { Text = label, Checked = true, AutoSize = true, ForeColor = Color.FromArgb(224, 229, 239), BackColor = panel, Font = new Font("Segoe UI", 12), Location = new Point(x, y), Tag = x > 250 ? "rightcol" : "leftcol" };
+        var cb = new CheckBox { Text = label, Checked = isChecked, AutoSize = true, ForeColor = Color.FromArgb(224, 229, 239), BackColor = panel, Font = new Font("Segoe UI", 12), Location = new Point(x, y), Tag = x > 250 ? "rightcol" : "leftcol" };
         switches[key] = cb;
         host.Controls.Add(cb);
     }
