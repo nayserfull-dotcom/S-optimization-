@@ -25,6 +25,8 @@ public sealed class MainForm : Form
     private readonly Color muted = Color.FromArgb(150, 160, 178);
     private readonly RichTextBox log = new();
     private readonly Label status = new();
+    private readonly Label telemetry = new();
+    private readonly System.Windows.Forms.Timer telemetryTimer = new() { Interval = 1000 };
     private readonly Dictionary<string, CheckBox> switches = new();
     private readonly string backupPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -43,6 +45,10 @@ public sealed class MainForm : Form
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10);
         BuildUi();
+        telemetry.Text = GamingTools.GetTelemetry();
+        telemetryTimer.Tick += (_, _) => telemetry.Text = GamingTools.GetTelemetry();
+        telemetryTimer.Start();
+        FormClosed += (_, _) => telemetryTimer.Stop();
         WriteLog("INFO", "Программа готова к работе.");
         WriteLog("INFO", IsAdministrator() ? "Права администратора: есть." : "Запущено без прав администратора. Для точки восстановления и системных действий перезапустите от имени администратора.");
     }
@@ -63,6 +69,11 @@ public sealed class MainForm : Form
         header.Controls.Add(new Label { Text = "Безопасные настройки Windows для игр — в один клик", Font = new Font("Segoe UI", 12), ForeColor = muted, AutoSize = true, Location = new Point(96, 65) });
         var license = new Label { Text = "● Локальная версия", ForeColor = Color.FromArgb(113, 220, 157), BackColor = Color.FromArgb(30, 55, 43), AutoSize = true, Padding = new Padding(12, 8, 12, 8), Anchor = AnchorStyles.Top | AnchorStyles.Right };
         header.Controls.Add(license);
+        telemetry.ForeColor = Color.FromArgb(180, 195, 218);
+        telemetry.Font = new Font("Consolas", 9);
+        telemetry.AutoSize = true;
+        telemetry.Location = new Point(96, 91);
+        header.Controls.Add(telemetry);
         header.Resize += (_, _) => license.Location = new Point(header.Width - license.Width - 20, 35);
         root.Controls.Add(header, 0, 0);
 
@@ -179,9 +190,18 @@ public sealed class MainForm : Form
             if (switches["disks"].Checked || switches["memory"].Checked) CleanTemp();
             if (switches["gpu"].Checked)
             {
-                WriteLog("INFO", "Открываю настройки графики Windows: здесь можно назначить игре режим «Высокая производительность».");
-                Process.Start(new ProcessStartInfo("ms-settings:display-graphics") { UseShellExecute = true });
+                WriteLog("INFO", "Открываю настройки графики Windows для назначения игре высокопроизводительного GPU.");
+                GamingTools.OpenGraphicsSettings();
             }
+            if (switches["dvr"].Checked) { GamingTools.OpenGameDvrSettings(); WriteLog("INFO", "Открыты настройки Xbox Game Bar и игровой записи. Отключай запись только если не пользуешься клипами."); }
+            if (switches["dns"].Checked) { var dns = await GamingTools.FlushDnsAsync(); WriteLog("OK", "DNS-кэш очищен. Это помогает при проблемах разрешения адресов, но не гарантирует снижение ping."); }
+            if (switches["startup"].Checked) { GamingTools.OpenStartupSettings(); WriteLog("INFO", "Открыто управление автозагрузкой. Отключай только известные ненужные приложения."); }
+            if (switches["diskcleanup"].Checked) { GamingTools.OpenDiskCleanup(); WriteLog("INFO", "Запущена штатная очистка диска Windows."); }
+            if (switches["taskmanager"].Checked) { GamingTools.OpenTaskManager(); WriteLog("INFO", "Открыт Диспетчер задач."); }
+            if (switches["storage"].Checked) { GamingTools.OpenStorageSettings(); WriteLog("INFO", "Открыты параметры контроля хранилища."); }
+            if (switches["network"].Checked) { GamingTools.OpenNetworkSettings(); WriteLog("INFO", "Открыты параметры сети Windows."); }
+            if (switches["monitor"].Checked) { GamingTools.OpenResourceMonitor(); WriteLog("INFO", "Открыт Монитор ресурсов."); }
+            if (switches["sysinfo"].Checked) { GamingTools.OpenSystemInfo(); WriteLog("INFO", "Открыты сведения о системе."); }
             if (!switches["memory"].Checked && !switches["disks"].Checked)
                 WriteLog("INFO", "Очистка временных файлов пропущена.");
             WriteLog("OK", "Выбранные безопасные действия завершены.");
