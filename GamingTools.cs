@@ -117,23 +117,34 @@ internal sealed class ProcessManagerForm : Form
         var selectedPid = list.SelectedItems.Count > 0 && int.TryParse(list.SelectedItems[0].SubItems[1].Text, out var oldPid) ? oldPid : -1;
         list.BeginUpdate();
         list.Items.Clear();
-        foreach (var p in Process.GetProcesses().Select(p => { try { return (Process: p, Memory: p.WorkingSet64); } catch { p.Dispose(); return (Process: (Process?)null, Memory: 0L); } })
-                     .Where(x => x.Process != null).OrderByDescending(x => x.Memory).Take(100))
+        var processes = Process.GetProcesses();
+        try
         {
-            try
+            var rows = new List<(Process Process, long Memory)>();
+            foreach (var process in processes)
             {
-                var proc = p.Process!;
-                var item = new ListViewItem(proc.ProcessName);
-                item.SubItems.Add(proc.Id.ToString());
-                item.SubItems.Add($"{p.Memory / 1024d / 1024:0} MB");
-                item.SubItems.Add(proc.PriorityClass.ToString());
-                if (proc.Id == selectedPid) item.Selected = true;
-                list.Items.Add(item);
+                try { rows.Add((process, process.WorkingSet64)); }
+                catch { }
             }
-            catch { }
-            finally { p.Process?.Dispose(); }
+            foreach (var row in rows.OrderByDescending(x => x.Memory).Take(100))
+            {
+                try
+                {
+                    var item = new ListViewItem(row.Process.ProcessName);
+                    item.SubItems.Add(row.Process.Id.ToString());
+                    item.SubItems.Add($"{row.Memory / 1024d / 1024:0} MB");
+                    item.SubItems.Add(row.Process.PriorityClass.ToString());
+                    if (row.Process.Id == selectedPid) item.Selected = true;
+                    list.Items.Add(item);
+                }
+                catch { }
+            }
         }
-        list.EndUpdate();
+        finally
+        {
+            foreach (var process in processes) process.Dispose();
+            list.EndUpdate();
+        }
     }
 
     private void SetSelectedPriority()
